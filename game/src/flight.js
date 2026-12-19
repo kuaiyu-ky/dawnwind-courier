@@ -25,7 +25,7 @@ export function createFlight(world) {
     grade: '', perfects: 0,
     // Feel / feedback.
     shake: 0, invulnerable: 0, stall: false, thermal: 0, gust: 0,
-    gustNote: 0, thermalNote: 0, damageFlash: 0,
+    gustNote: 0, thermalNote: 0, damageFlash: 0, ringFlash: 0,
     popups: [], particles: [], trailL: [], trailR: [],
     lastRing: null, // {quality, points} for the HUD/screenshot staging
     viewLift: 0, // renderer-only vertical offset (title composition)
@@ -60,7 +60,7 @@ export function createFlight(world) {
       hull: PLANE.hull, finished: false, crashed: false,
       grade: '', perfects: 0,
       shake: 0, invulnerable: 0, stall: false, thermal: 0, gust: 0,
-      gustNote: 0, thermalNote: 0, damageFlash: 0,
+      gustNote: 0, thermalNote: 0, damageFlash: 0, ringFlash: 0,
       popups: [], particles: [], trailL: [], trailR: [], lastRing: null, viewLift: 0,
     });
   }
@@ -78,7 +78,9 @@ export function createFlight(world) {
     s.score += points;
     s.lastRing = { quality, points, combo: s.combo };
     popup(`${quality} +${points}`, s.combo > 1 ? `combo x${multiplier.toFixed(2)}` : `ring ${ring.index + 1} of 12`, color);
-    burst(ring.x, ring.y, ring.z, quality === 'PERFECT' ? 90 : 55, color, 34, 4);
+    burst(ring.x, ring.y, ring.z, quality === 'PERFECT' ? 120 : 75, color, 38, 4);
+    s.ringFlash = quality === 'PERFECT' ? 1 : 0.65;
+    s.shake = Math.min(1, s.shake + 0.16);
   }
 
   function damage(amount, why) {
@@ -120,12 +122,12 @@ export function createFlight(world) {
 
     // --- Steering: bank eases toward the stick, turn rate follows bank. ---
     const targetBank = controls.roll * PLANE.maxBank;
-    s.bank = lerp(s.bank, targetBank, 1 - Math.exp(-dt * 3.4));
-    const turnRate = (Math.tan(s.bank) * 9.81) / Math.max(s.speed, 26) * 1.55;
+    s.bank = lerp(s.bank, targetBank, 1 - Math.exp(-dt * 4.4));
+    const turnRate = (Math.tan(s.bank) * 9.81) / Math.max(s.speed, 26) * 1.68;
     s.heading += turnRate * dt;
 
     const targetPitch = controls.pitch;
-    s.pitch = lerp(s.pitch, targetPitch, 1 - Math.exp(-dt * 2.6));
+    s.pitch = lerp(s.pitch, targetPitch, 1 - Math.exp(-dt * 3.3));
 
     // --- Energy: boost/brake set the target, climbs bleed speed. ---
     s.boosting = controls.boost;
@@ -225,6 +227,7 @@ export function createFlight(world) {
     // --- Feedback decay, popups, particles, wingtip trails. ---
     s.shake = Math.max(0, s.shake - dt * 1.7);
     s.damageFlash = Math.max(0, s.damageFlash - dt * 1.6);
+    s.ringFlash = Math.max(0, s.ringFlash - dt * 2.4);
     s.invulnerable = Math.max(0, s.invulnerable - dt);
     for (const p of s.popups) p.t += dt;
     s.popups = s.popups.filter((p) => p.t < 2.3);

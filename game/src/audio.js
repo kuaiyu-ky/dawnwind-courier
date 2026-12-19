@@ -101,6 +101,21 @@ export function createAudio() {
       const root = 523.25 * Math.pow(2, Math.min(combo, 8) / 12);
       [1, 1.25, 1.5, 2].forEach((m, i) => tone(root * m, t + i * 0.07, 0.5, 'sine', 0.14));
       if (perfect) tone(root * 3, t + 0.3, 0.7, 'triangle', 0.12);
+      // Airy whoosh as the hoop sweeps past.
+      const len = ctx.sampleRate * 0.35;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
+      bp.frequency.setValueAtTime(500, t);
+      bp.frequency.exponentialRampToValueAtTime(2400, t + 0.22);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(perfect ? 0.22 : 0.14, t + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+      src.connect(bp).connect(g).connect(master);
+      src.start(t);
     },
     miss() {
       if (!ensure()) return;

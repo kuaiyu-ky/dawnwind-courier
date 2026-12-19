@@ -8,7 +8,7 @@ export const BEST_TIME_KEY = 'dawnwind-courier-best-time';
 
 export const PLANE = {
   start: { x: 0, y: 195, z: -120 },
-  startSpeed: 62, // m/s, about 120 kt
+  startSpeed: 76, // m/s, about 120 kt
   cruiseSpeed: 62,
   boostSpeed: 108,
   brakeSpeed: 34,

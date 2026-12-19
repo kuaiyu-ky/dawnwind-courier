@@ -374,6 +374,22 @@ export function drawHud(ctx, width, height, state, world, cam, screen, muted, ti
   ctx.fillStyle = CYAN;
   ctx.fill();
 
+  // Opening coaching: one short prompt at a time for the first rings.
+  if (screen === SCREEN_PLAY && state.time < 16 && !state.finished) {
+    const coach = state.ringIndex === 0
+      ? 'STEER WITH MOUSE OR A/D + W/S — FOLLOW THE GOLD DOTS'
+      : state.ringIndex === 1
+        ? 'CENTRE THE HOOP FOR PERFECT · SHIFT TO BOOST'
+        : 'SPACE BRAKES FOR TIGHT TURNS';
+    ctx.font = `800 15px ${FONT}`;
+    const cw2 = ctx.measureText(coach).width;
+    ctx.beginPath();
+    ctx.roundRect(cx - cw2 / 2 - 16, height - 58, cw2 + 32, 34, 10);
+    ctx.fillStyle = 'rgba(13,20,44,0.62)';
+    ctx.fill();
+    text(ctx, coach, cx, height - 40, 15, '#ffe9bd', 'center', 800, 1);
+  }
+
   drawTargetMarker(ctx, width, height, state, world, cam);
   drawPopups(ctx, width, height, state);
 
