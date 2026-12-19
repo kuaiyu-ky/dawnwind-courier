@@ -1,6 +1,6 @@
 # Dawnwind Courier
 
-[![make.fun bounty](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/)
+[![make.fun bounty](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200)
 [![rank](https://make.fun/badge/best-flight-game-20261219-1200/kuaiyu-ky/dawnwind-courier/rank.svg)](https://make.fun/)
 [![reward](https://make.fun/badge/best-flight-game-20261219-1200/kuaiyu-ky/dawnwind-courier/reward.svg)](https://make.fun/)
 
