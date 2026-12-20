@@ -3,17 +3,17 @@
 // World axes: +x east, +y up, +z north. Heading 0 faces north, positive turns east.
 
 export const STEP = 1 / 60; // fixed simulation step
-export const RING_RADIUS = 55;
+export const RING_RADIUS = 64;
 export const BEST_TIME_KEY = 'dawnwind-courier-best-time';
 
 export const PLANE = {
   start: { x: 0, y: 195, z: -120 },
-  startSpeed: 76, // m/s, about 120 kt
+  startSpeed: 64, // m/s, a calm entry speed
   cruiseSpeed: 62,
-  boostSpeed: 108,
+  boostSpeed: 100,
   brakeSpeed: 34,
   stallSpeed: 30,
-  maxBank: 1.15, // ~66 degrees
+  maxBank: 1.02, // ~58 degrees, steadier turns
   maxClimb: 26, // m/s vertical at full pitch input
   hull: 100,
 };

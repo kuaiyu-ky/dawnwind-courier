@@ -53,7 +53,7 @@ export function makeCamera(state, width, height) {
     z: state.z - Math.cos(heading) * 44,
   };
   const speedT = clamp((state.speed - 55) / 60, 0, 1);
-  const focal = height * (1.06 - speedT * 0.17); // FOV widens with speed
+  const focal = height * (1.04 - speedT * 0.08); // FOV widens gently with speed
   return {
     cam, heading, pitch, focal, width, height,
     /** Project a world point; null when behind the camera. */
@@ -485,7 +485,7 @@ export function createRenderer(canvas) {
 
     if (isNext) {
       // Bobbing chevron above the hoop: the eye lands here first.
-      const bobY = centre.y - clamp(70 * centre.scale, 26, 92) + Math.sin(time * 3.4) * 6;
+      const bobY = centre.y - clamp(70 * centre.scale, 26, 92) + Math.sin(time * 2.6) * 3;
       const cw = clamp(17 * centre.scale, 9, 30);
       ctx.beginPath();
       ctx.moveTo(centre.x - cw, bobY - cw * 0.55);
@@ -593,24 +593,6 @@ export function createRenderer(canvas) {
     for (const ring of rings) drawRing(ring, cam, time, ring.index === state.ringIndex && !state.finished);
     drawClouds(world, cam, time);
 
-    // Dotted guide line curving from the nose to the next ring.
-    const nextRing = world.rings[state.ringIndex];
-    if (nextRing && !state.finished && !state.crashed) {
-      for (let i = 1; i <= 14; i++) {
-        const t = i / 15;
-        const gx = state.x + (nextRing.x - state.x) * t;
-        const gy = state.y + (nextRing.y - state.y) * t + Math.sin(t * Math.PI) * 14;
-        const gz = state.z + (nextRing.z - state.z) * t;
-        const gp = cam.project(gx, gy, gz);
-        if (!gp || gp.depth > 2400) continue;
-        const pulse = 0.5 + 0.5 * Math.sin(time * 6 - i * 0.9);
-        ctx.beginPath();
-        ctx.arc(gp.x, gp.y, clamp(2.6 * gp.scale, 1.2, 5) * (0.7 + pulse * 0.5), 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,214,120,${(0.25 + pulse * 0.5).toFixed(3)})`;
-        ctx.fill();
-      }
-    }
-
     // Aircraft shadow skimming the sea.
     const shadow = cam.project(state.x, 1.5, state.z);
     if (shadow && state.y < 520) {
@@ -641,10 +623,10 @@ export function createRenderer(canvas) {
     ctx.globalAlpha = 1;
 
     // The aircraft itself, large in frame, bobbing gently.
-    const span = clamp(width * 0.272, 190, 380);
+    const span = clamp(width * 0.29, 200, 400);
     const bob = Math.sin(time * 2.1) * 3;
     const ax = width / 2 - state.bank * 16;
-    const ay = height * (0.665 - (state.viewLift || 0)) + state.pitch * 20 + bob;
+    const ay = height * (0.655 - (state.viewLift || 0)) + state.pitch * 20 + bob;
     drawAircraft(ctx, ax, ay, span, state.bank, state.pitch, time,
       state.boosting ? 1 : state.throttle * 0.35, state.hull);
 
@@ -685,7 +667,7 @@ export function createRenderer(canvas) {
     if (state.ringFlash > 0.02) {
       const flash = ctx.createRadialGradient(
         width / 2, height / 2, height * 0.18, width / 2, height / 2, height * 0.8);
-      flash.addColorStop(0, `rgba(255,220,140,${(state.ringFlash * 0.16).toFixed(3)})`);
+      flash.addColorStop(0, `rgba(255,220,140,${(state.ringFlash * 0.09).toFixed(3)})`);
       flash.addColorStop(1, 'rgba(255,220,140,0)');
       ctx.fillStyle = flash;
       ctx.fillRect(0, 0, width, height);

@@ -67,8 +67,8 @@ export function createInput(canvas) {
       let pitch = 0;
       if (pointer) {
         // Dead zone in the middle so straight flight needs no precision.
-        roll += Math.sign(pointer.x) * Math.max(0, Math.abs(pointer.x) - 0.08) * 1.35;
-        pitch += -Math.sign(pointer.y) * Math.max(0, Math.abs(pointer.y) - 0.08) * 1.35;
+        roll += Math.sign(pointer.x) * Math.max(0, Math.abs(pointer.x) - 0.13) * 1.2;
+        pitch += -Math.sign(pointer.y) * Math.max(0, Math.abs(pointer.y) - 0.13) * 1.2;
       }
       if (touch) {
         roll += touch.x * 1.2;

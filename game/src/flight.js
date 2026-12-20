@@ -78,9 +78,8 @@ export function createFlight(world) {
     s.score += points;
     s.lastRing = { quality, points, combo: s.combo };
     popup(`${quality} +${points}`, s.combo > 1 ? `combo x${multiplier.toFixed(2)}` : `ring ${ring.index + 1} of 12`, color);
-    burst(ring.x, ring.y, ring.z, quality === 'PERFECT' ? 120 : 75, color, 38, 4);
-    s.ringFlash = quality === 'PERFECT' ? 1 : 0.65;
-    s.shake = Math.min(1, s.shake + 0.16);
+    burst(ring.x, ring.y, ring.z, quality === 'PERFECT' ? 90 : 60, color, 34, 4);
+    s.ringFlash = quality === 'PERFECT' ? 0.7 : 0.45;
   }
 
   function damage(amount, why) {
@@ -122,12 +121,12 @@ export function createFlight(world) {
 
     // --- Steering: bank eases toward the stick, turn rate follows bank. ---
     const targetBank = controls.roll * PLANE.maxBank;
-    s.bank = lerp(s.bank, targetBank, 1 - Math.exp(-dt * 4.4));
-    const turnRate = (Math.tan(s.bank) * 9.81) / Math.max(s.speed, 26) * 1.68;
+    s.bank = lerp(s.bank, targetBank, 1 - Math.exp(-dt * 3.8));
+    const turnRate = (Math.tan(s.bank) * 9.81) / Math.max(s.speed, 26) * 1.62;
     s.heading += turnRate * dt;
 
     const targetPitch = controls.pitch;
-    s.pitch = lerp(s.pitch, targetPitch, 1 - Math.exp(-dt * 3.3));
+    s.pitch = lerp(s.pitch, targetPitch, 1 - Math.exp(-dt * 2.9));
 
     // --- Energy: boost/brake set the target, climbs bleed speed. ---
     s.boosting = controls.boost;
@@ -159,8 +158,8 @@ export function createFlight(world) {
 
     // --- Wind gusts: a slow swell plus sharper pockets near the sea. ---
     const gustWave = Math.sin(s.time * 0.45) + Math.sin(s.time * 1.37 + 2.1) * 0.6;
-    s.gust = gustWave * (s.y < 130 ? 5.5 : 2.6);
-    if (Math.abs(s.gust) > 6.4 && s.gustNote <= 0) {
+    s.gust = gustWave * (s.y < 130 ? 3.2 : 1.6);
+    if (Math.abs(s.gust) > 4.6 && s.gustNote <= 0) {
       popup('GUST', s.gust > 0 ? 'wind pushing east' : 'wind pushing west', '#c9e7ff');
       s.gustNote = 9;
     }
@@ -204,7 +203,7 @@ export function createFlight(world) {
             events |= EVENT_FINISH;
           }
         } else if (offset <= ring.radius * 2.1) {
-          s.combo = 0;
+          s.combo = Math.floor(s.combo / 2);
           popup('MISSED THE RING', 'circle back and line up again', '#ffb3ab');
           events |= EVENT_MISS;
         }
@@ -215,7 +214,7 @@ export function createFlight(world) {
     const ground = world.heightAt(s.x, s.z);
     if (s.y <= Math.max(ground, 0) + 4 && !s.finished) {
       const hard = s.vy < -11 || s.speed > 88;
-      events |= damage(hard ? 46 : 26, ground > 6 ? 'TERRAIN STRIKE' : 'SEA STRIKE');
+      events |= damage(hard ? 34 : 18, ground > 6 ? 'TERRAIN STRIKE' : 'SEA STRIKE');
       if (!s.crashed) {
         s.y = Math.max(ground, 0) + 26;
         s.vy = Math.abs(s.vy) * 0.4 + 9;
