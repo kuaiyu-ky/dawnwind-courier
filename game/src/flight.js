@@ -78,8 +78,8 @@ export function createFlight(world) {
     s.score += points;
     s.lastRing = { quality, points, combo: s.combo };
     popup(`${quality} +${points}`, s.combo > 1 ? `combo x${multiplier.toFixed(2)}` : `ring ${ring.index + 1} of 12`, color);
-    burst(ring.x, ring.y, ring.z, quality === 'PERFECT' ? 90 : 60, color, 34, 4);
-    s.ringFlash = quality === 'PERFECT' ? 0.7 : 0.45;
+    burst(ring.x, ring.y, ring.z, quality === 'PERFECT' ? 64 : 44, color, 30, 4);
+    s.ringFlash = quality === 'PERFECT' ? 0.55 : 0.35;
   }
 
   function damage(amount, why) {
@@ -135,7 +135,7 @@ export function createFlight(world) {
     if (controls.boost) targetSpeed = PLANE.boostSpeed;
     if (controls.brake) targetSpeed = PLANE.brakeSpeed;
     targetSpeed -= s.pitch * 13; // climbing costs speed, diving gains it
-    const accel = controls.boost ? 15 : controls.brake ? 22 : 7;
+    const accel = controls.boost ? 13 : controls.brake ? 22 : 6;
     s.speed += clamp(targetSpeed - s.speed, -accel * dt, accel * dt);
     s.speed = clamp(s.speed, 16, 122);
     s.throttle = lerp(s.throttle, controls.boost ? 1 : controls.brake ? 0.12 : 0.55, dt * 3);
@@ -158,8 +158,8 @@ export function createFlight(world) {
 
     // --- Wind gusts: a slow swell plus sharper pockets near the sea. ---
     const gustWave = Math.sin(s.time * 0.45) + Math.sin(s.time * 1.37 + 2.1) * 0.6;
-    s.gust = gustWave * (s.y < 130 ? 3.2 : 1.6);
-    if (Math.abs(s.gust) > 4.6 && s.gustNote <= 0) {
+    s.gust = gustWave * (s.y < 130 ? 2.4 : 1.2);
+    if (Math.abs(s.gust) > 3.6 && s.gustNote <= 0) {
       popup('GUST', s.gust > 0 ? 'wind pushing east' : 'wind pushing west', '#c9e7ff');
       s.gustNote = 9;
     }
@@ -203,7 +203,6 @@ export function createFlight(world) {
             events |= EVENT_FINISH;
           }
         } else if (offset <= ring.radius * 2.1) {
-          s.combo = Math.floor(s.combo / 2);
           popup('MISSED THE RING', 'circle back and line up again', '#ffb3ab');
           events |= EVENT_MISS;
         }
@@ -214,7 +213,7 @@ export function createFlight(world) {
     const ground = world.heightAt(s.x, s.z);
     if (s.y <= Math.max(ground, 0) + 4 && !s.finished) {
       const hard = s.vy < -11 || s.speed > 88;
-      events |= damage(hard ? 34 : 18, ground > 6 ? 'TERRAIN STRIKE' : 'SEA STRIKE');
+      events |= damage(hard ? 26 : 12, ground > 6 ? 'TERRAIN STRIKE' : 'SEA STRIKE');
       if (!s.crashed) {
         s.y = Math.max(ground, 0) + 26;
         s.vy = Math.abs(s.vy) * 0.4 + 9;
@@ -229,7 +228,7 @@ export function createFlight(world) {
     s.ringFlash = Math.max(0, s.ringFlash - dt * 2.4);
     s.invulnerable = Math.max(0, s.invulnerable - dt);
     for (const p of s.popups) p.t += dt;
-    s.popups = s.popups.filter((p) => p.t < 2.3);
+    s.popups = s.popups.filter((p) => p.t < 2.0);
     for (const p of s.particles) {
       p.t += dt;
       p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;

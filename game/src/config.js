@@ -3,14 +3,14 @@
 // World axes: +x east, +y up, +z north. Heading 0 faces north, positive turns east.
 
 export const STEP = 1 / 60; // fixed simulation step
-export const RING_RADIUS = 64;
+export const RING_RADIUS = 68;
 export const BEST_TIME_KEY = 'dawnwind-courier-best-time';
 
 export const PLANE = {
   start: { x: 0, y: 195, z: -120 },
-  startSpeed: 64, // m/s, a calm entry speed
-  cruiseSpeed: 62,
-  boostSpeed: 100,
+  startSpeed: 60, // m/s, entry speed equals cruise: no opening surge
+  cruiseSpeed: 60,
+  boostSpeed: 96,
   brakeSpeed: 34,
   stallSpeed: 30,
   maxBank: 1.02, // ~58 degrees, steadier turns
@@ -22,16 +22,16 @@ export const PLANE = {
 // Each entry is [x, altitude, z]; the finish gate hangs over the home island.
 export const COURSE = [
   [0, 195, 420],
-  [270, 235, 960],
-  [630, 205, 1470],
-  [710, 305, 2070],
+  [220, 228, 960],
+  [540, 212, 1470],
+  [640, 292, 2070],
   [330, 265, 2620],
   [-170, 215, 3070],
-  [-650, 285, 3570],
-  [-770, 195, 4220],
+  [-580, 278, 3570],
+  [-680, 205, 4220],
   [-330, 325, 4770],
   [240, 255, 5270],
-  [660, 205, 5820],
+  [580, 212, 5820],
   [190, 245, 6420],
 ];
 

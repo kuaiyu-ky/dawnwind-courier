@@ -285,14 +285,14 @@ function drawTargetMarker(ctx, width, height, state, world, cam) {
 function drawPopups(ctx, width, height, state) {
   state.popups.forEach((popup, i) => {
     const t = popup.t;
-    const alpha = t < 0.18 ? t / 0.18 : t > 1.8 ? Math.max(0, (2.3 - t) / 0.5) : 1;
+    const alpha = t < 0.18 ? t / 0.18 : t > 1.55 ? Math.max(0, (2.0 - t) / 0.45) : 1;
     const scale = 1 + Math.max(0, 0.35 - t) * 0.9;
     const y = height * 0.27 + i * 56 - t * 12;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(width / 2, y);
     ctx.scale(scale, scale);
-    ctx.font = `900 34px ${FONT}`;
+    ctx.font = `900 30px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 6;
@@ -375,8 +375,8 @@ export function drawHud(ctx, width, height, state, world, cam, screen, muted, ti
   ctx.fill();
 
   // Opening coaching: one short prompt while lining up the first ring.
-  if (screen === SCREEN_PLAY && state.time < 7 && state.ringIndex === 0 && !state.finished) {
-    const coach = 'STEER WITH MOUSE OR A/D + W/S — THREAD THE GOLD RING';
+  if (screen === SCREEN_PLAY && state.time < 6 && state.ringIndex === 0 && !state.finished) {
+    const coach = 'MOUSE OR A/D + W/S — THREAD THE GOLD RING';
     ctx.font = `800 15px ${FONT}`;
     const cw2 = ctx.measureText(coach).width;
     ctx.beginPath();
